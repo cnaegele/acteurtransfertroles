@@ -15,7 +15,6 @@
                 </div>
             </v-app-bar>
 
-            <div v-if="message !== ''" id="divMessage">{{ message }}</div>
             <div v-if="messageErreur !== ''" id="divErreur">{{ messageErreur }}</div>
             <v-container v-else>
                 <v-row no-gutters>
@@ -46,7 +45,7 @@
                 </v-row>
                 <v-row>
                     <v-col cols="12" md="2">
-                        Acteur source&nbsp;
+                        <strong>Acteur source</strong>&nbsp;
                         <v-btn v-if="idActeurSource !== 0" color="grey-lighten-1" icon="mdi-information" variant="text"
                             @click="infoActeur(idActeurSource)"></v-btn>
                     </v-col>
@@ -54,19 +53,22 @@
                 </v-row>
                 <v-row>
                     <v-col cols="12" md="2">
-                        Acteur cible&nbsp;
+                        <strong>Acteur cible</strong>&nbsp;
                         <v-btn v-if="idActeurCible !== 0" color="grey-lighten-1" icon="mdi-information" variant="text"
                             @click="infoActeur(idActeurCible)"></v-btn>
                     </v-col>
                     <v-col>{{ nomActeurCible }} <span v-if="idActeurCible !== 0">({{ idActeurCible }})</span></v-col>
                 </v-row>
-                <v-row v-if="idActeurSource > 0 && idActeurCible > 0 && idActeurSource !== idActeurCible">
+                <v-row
+                    v-if="idActeurSource > 0 && idActeurCible > 0 && idActeurSource !== idActeurCible && bTransfertEffectue === false">
                     <v-col>
-                        <v-btn rounded="lg" @click="transfertRoles()"
-                            class="text-none text-subtitle-1 text-medium-emphasis">Transférer les rôles</v-btn>
+                        <v-btn variant="outlined" rounded="lg" @click="transfertRoles()"
+                            class="text-none text-subtitle-1" style="color: red; border-color: red;">Transférer les
+                            rôles</v-btn>
                     </v-col>
                 </v-row>
             </v-container>
+            <div v-if="message !== ''" id="divMessage">{{ message }}</div>
         </v-main>
     </v-app>
 
@@ -122,12 +124,20 @@ const idActeurSource = ref<number>(0)
 const nomActeurSource = ref<string>('-')
 const idActeurCible = ref<number>(0)
 const nomActeurCible = ref<string>('-')
+const bTransfertEffectue = ref<boolean>(false)
 
 const acteurIdInfo = ref<number>(0)
 const dialogInfo = ref<boolean>(false)
 
 const demandeChoixActeur = (mode: string) => {
+    if (bTransfertEffectue.value) {
+        idActeurSource.value = 0
+        nomActeurSource.value = '-'
+        idActeurCible.value = 0
+        nomActeurCible.value = '-'
+    }
     message.value = ''
+    bTransfertEffectue.value = false
     modeDemandeChoixActeur.value = mode
     choixActeur.value = true
     if (mode === 'source') {
@@ -144,6 +154,10 @@ const demandeChoixActeur = (mode: string) => {
 const transfertRoles = () => {
     message.value = 'pas encore implémenté'
     //todo
+
+
+
+    bTransfertEffectue.value = true
 }
 
 const receptionActeur = (id: number, jsonData: string) => {
