@@ -185,6 +185,8 @@ const receptionActeur = (id: number, jsonData: string) => {
             message.value = 'Il faut choisir 2 acteurs !'
         }
     }
+
+    
 }
 
 const infoActeur = (idActeur: number): void => {

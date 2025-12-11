@@ -176,8 +176,13 @@ const responseDL: ApiResponseDL = await getActeurData(ssServer.value, ssPageData
 if (responseDL.message != 'ok') {
   messageErreur.value += responseDL.message 
 }
+const acteurDummy: Acteur = {
+  acteurid: 0,
+  acteurnom: '',
+  bactif: 0
+}
 const acteurData: Acteur[] = responseDL.success && responseDL.data ? responseDL.data : []
-const acteurD = ref<Acteur>(acteurData[0])
+const acteurD = ref<Acteur>(acteurData[0] ?? acteurDummy)
 
 const responseDc: ApiResponseDc = await getActeurData(ssServer.value, ssPageDataComplement.value, acteurId.value)
 if (responseDc.message != 'ok') {
@@ -210,25 +215,25 @@ const transformActeurDCompl = (acteurDataComplement: ActeurComplement[]): Acteur
   const nbrComplements: number = acteurDataComplement.length
   const aActeurDCompl: ActeurDCompl[] = []
   if (nbrComplements > 0) {
-    let idTypeComplement: number = acteurDataComplement[0].acteurcomplementtypeid
+    let idTypeComplement: number = acteurDataComplement[0]?.acteurcomplementtypeid ?? 0
     let idTypeComplementPrec: number = idTypeComplement
-    let typeComplement: string = acteurDataComplement[0].acteurcomplementtype
+    let typeComplement: string = acteurDataComplement[0]?.acteurcomplementtype ?? ''
     let urlRegCom: string = ''
     let complement: string = '', complementplus: string = ''
     if (idTypeComplement == 22) {
-      urlRegCom = acteurDataComplement[0].acteurcomplement
+      urlRegCom = acteurDataComplement[0]?.acteurcomplement ?? ''
     } else if (idTypeComplement == 8) {
-      complement = `<a class="ago" href="${acteurDataComplement[0].acteurcomplement}" target="_blank">${acteurDataComplement[0].acteurcomplement}</a>`
+      complement = `<a class="ago" href="${acteurDataComplement[0]?.acteurcomplement ?? ''}" target="_blank">${acteurDataComplement[0]?.acteurcomplement ?? ''}</a>`
     } else if (idTypeComplement == 24) {
-      complement = `<a class="ago" href="https://debiteur.lausanne.ch/debiteur-ui/details-debiteur/${acteurDataComplement[0].acteurcomplement}" target="_blank">${acteurDataComplement[0].acteurcomplement}</a>`
+      complement = `<a class="ago" href="https://debiteur.lausanne.ch/debiteur-ui/details-debiteur/${acteurDataComplement[0]?.acteurcomplement ?? ''}" target="_blank">${acteurDataComplement[0]?.acteurcomplement ?? ''}</a>`
     } else {
-      complement = acteurDataComplement[0].acteurcomplement
+      complement = acteurDataComplement[0]?.acteurcomplement ?? ''
     }
     let oActeurDCompl: ActeurDCompl
     for (let i: number =1 ; i<acteurDataComplement.length; i++) {
-      idTypeComplement = acteurDataComplement[i].acteurcomplementtypeid
+      idTypeComplement = acteurDataComplement[i]?.acteurcomplementtypeid ?? 0
       if (idTypeComplement == 22) {
-        urlRegCom = acteurDataComplement[i].acteurcomplement
+        urlRegCom = acteurDataComplement[i]?.acteurcomplement ?? ''
         idTypeComplementPrec = 22 
       } else {
         if (idTypeComplement != idTypeComplementPrec) {
@@ -240,23 +245,23 @@ const transformActeurDCompl = (acteurDataComplement: ActeurComplement[]): Acteur
             aActeurDCompl.push(oActeurDCompl)
           }
           idTypeComplementPrec = idTypeComplement
-          typeComplement = acteurDataComplement[i].acteurcomplementtype
+          typeComplement = acteurDataComplement[i]?.acteurcomplementtype ?? ''
           if (idTypeComplement == 21) {
-            complement = `<a class="ago" href="${urlRegCom}" target="_blank">${acteurDataComplement[i].acteurcomplement}</a>`
+            complement = `<a class="ago" href="${urlRegCom}" target="_blank">${acteurDataComplement[i]?.acteurcomplement ?? ''}</a>`
           } else if (idTypeComplement == 8) {
-            complement = `<a class="ago" href="${acteurDataComplement[i].acteurcomplement}" target="_blank">${acteurDataComplement[i].acteurcomplement}</a>`
+            complement = `<a class="ago" href="${acteurDataComplement[i]?.acteurcomplement ?? ''}" target="_blank">${acteurDataComplement[i]?.acteurcomplement ?? ''}</a>`
           } else if (idTypeComplement == 24) {
-            complement = `<a class="ago" href="https://debiteur.lausanne.ch/debiteur-ui/details-debiteur/${acteurDataComplement[i].acteurcomplement}" target="_blank">${acteurDataComplement[i].acteurcomplement}</a>`
+            complement = `<a class="ago" href="https://debiteur.lausanne.ch/debiteur-ui/details-debiteur/${acteurDataComplement[i]?.acteurcomplement ?? ''}" target="_blank">${acteurDataComplement[i]?.acteurcomplement ?? ''}</a>`
           } else {
-              complement = acteurDataComplement[i].acteurcomplement
+              complement = acteurDataComplement[i]?.acteurcomplement ?? ''
             }
         } else {
           if (idTypeComplement == 8) {
-            complementplus = `<a class="ago" href="${acteurDataComplement[i].acteurcomplement}" target="_blank">${acteurDataComplement[i].acteurcomplement}</a>`
+            complementplus = `<a class="ago" href="${acteurDataComplement[i]?.acteurcomplement ?? ''}" target="_blank">${acteurDataComplement[i]?.acteurcomplement ?? ''}</a>`
           } else if (idTypeComplement == 24) {
-            complement = `<a class="ago" href="https://debiteur.lausanne.ch/debiteur-ui/details-debiteur/${acteurDataComplement[i].acteurcomplement}" target="_blank">${acteurDataComplement[i].acteurcomplement}</a>`
+            complement = `<a class="ago" href="https://debiteur.lausanne.ch/debiteur-ui/details-debiteur/${acteurDataComplement[i]?.acteurcomplement ?? ''}" target="_blank">${acteurDataComplement[i]?.acteurcomplement ?? ''}</a>`
           } else {
-            complementplus = acteurDataComplement[i].acteurcomplement
+            complementplus = acteurDataComplement[i]?.acteurcomplement ?? ''
           }
           complement = `${complement}<br>${complementplus}`  
         }
@@ -285,7 +290,7 @@ const transformActeurDRole = (acteurDataRole: ActeurRole[]): ActeurDRole[] => {
     const nbracRoleRole: number = aacRoleRole.length
     //Regroupement par rôle
     for (let i: number=0; i<nbracRoleRole; i++) {
-      const role: string = aacRoleRole[i]
+      const role: string = aacRoleRole[i] ?? ''
       const roleEls: ActeurRole[] = acteurDataRole.filter(item => item.acrolerole === role);
       const nbrEls: number = roleEls.length
       const oActeurDRole: ActeurDRole = {
