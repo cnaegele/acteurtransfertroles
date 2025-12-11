@@ -7,7 +7,7 @@
         <v-main>
             <v-app-bar color="primary" prominent density="compact" app>
                 <v-toolbar-title>Acteurs, transfert des rôles&nbsp; <small>(version {{ version
-                        }})</small></v-toolbar-title>
+                }})</small></v-toolbar-title>
                 <v-spacer></v-spacer>
                 <div style="position: absolute; right: 16px;">
                     Utilisateur: {{ callerInformation?.prenom }} {{ callerInformation?.nom }} ({{
@@ -94,8 +94,19 @@
 <script setup lang="ts">
 import type { ApiResponseUI, UserInfo } from './CallerInfo.vue'
 import type { ApiResponseIG } from './CallerIsInGroup.vue'
+import type { TransfertResult, ApiResponseTRes } from '@/axioscalls.ts'
 import { ref } from 'vue'
 import packageJson from '../../package.json'
+import { transfertActeurRoles } from '@/axioscalls.ts'
+
+interface Props {
+    ssServer?: string
+    ssPage?: string
+}
+const props = withDefaults(defineProps<Props>(), {
+    ssServer: '',
+    ssPage: '/goeland/acteur/ajax/acteur_transfert_roles.php',
+})
 
 interface ActeurChoisi {
     acteurid: number
@@ -103,7 +114,9 @@ interface ActeurChoisi {
     bactif: number
 }
 
-const ssServer = ref<string>('')
+
+const ssServer = ref<string>(props.ssServer)
+const ssPage = ref<string>(props.ssPage)
 const modeChoixActeur = ref<string>('unique')
 const modeDemandeChoixActeur = ref<string>('')
 const choixActeur = ref<boolean>(false)
@@ -151,11 +164,25 @@ const demandeChoixActeur = (mode: string) => {
     }
 }
 
-const transfertRoles = () => {
-    message.value = 'pas encore implémenté'
-    //todo
-
-
+const transfertRoles = async () => {
+    const response: ApiResponseTRes = await transfertActeurRoles(ssServer.value, ssPage.value, idActeurSource.value, idActeurCible.value)
+    console.log(response)
+    if (response.data !== undefined) {
+        const apiResponseTRes: ApiResponseTRes = response
+        const transfertResult: TransfertResult[] = response.data
+        if (transfertResult[0]?.message_erreur !== undefined) {
+            messageErreur.value = transfertResult[0].message_erreur
+        } else {
+            message.value = `L'acteur source avait ${transfertResult[0]?.nbrroles_source_avant ?? '-'} rôles\n`
+            message.value += `L'acteur cible avait ${transfertResult[0]?.nbrroles_cible_avant ?? '-'} rôles\n`
+            message.value += `Nombre de rôles transférés: ${transfertResult[0]?.nbrroles_tranfere ?? '-'}\n`
+            message.value += `Nombre de rôles de l'acteur cible à supprimer car partagé: ${transfertResult[0]?.nbrroles_deja ?? '-'}\n`
+            message.value += `\n`
+            message.value += `L'acteur source a ${transfertResult[0]?.nbrroles_source_apres_effectif ?? '-'} rôles\n`
+            message.value += `L'acteur cible a ${transfertResult[0]?.nbrroles_cible_apres_effectif ?? '-'} rôles\n`
+        }
+        console.log(transfertResult[0])
+    }
 
     bTransfertEffectue.value = true
 }
@@ -186,7 +213,7 @@ const receptionActeur = (id: number, jsonData: string) => {
         }
     }
 
-    
+
 }
 
 const infoActeur = (idActeur: number): void => {

@@ -22,7 +22,7 @@ export interface ActeurAdresse {
   actadruenumero?: string
   actadcpville?: string
   actadpays?: string
-  actadcomplement? : string
+  actadcomplement?: string
   acadcalification?: string
 }
 export interface ActeurActLie {
@@ -39,10 +39,20 @@ export interface ActeurRole {
   aroleidobjet: number
   aroledatecreation: string
   aroleobjet: string
-  aroleobjetnom:string
-  aroleobjetbactif?:number
+  aroleobjetnom: string
+  aroleobjetbactif?: number
   aroleobjetdroitacces: number
-  aroleobjeturl: string  
+  aroleobjeturl: string
+}
+export interface TransfertResult {
+    nbrroles_source_avant?: string
+    nbrroles_cible_avant?: string
+    nbrroles_tranfere?: string
+    nbrroles_deja?: string
+    nbrroles_cible_apres?: string
+    nbrroles_cible_apres_effectif?: string
+    nbrroles_source_apres_effectif?: string
+    message_erreur?: string
 }
 
 export interface ApiResponseDL {
@@ -70,34 +80,39 @@ export interface ApiResponseDar {
   message: string
   data?: ActeurRole[]
 }
+export interface ApiResponseTRes {
+  success: boolean
+  message: string
+  data?: TransfertResult[]
+}
 // Interface générique pour les réponses API
-interface ApiResponse<T> {
+export interface ApiResponse<T> {
   success: boolean
   message: string
   data?: T[]
 }
 
 export async function getActeursListe(server: string = '', page: string, jsonCriteres: string = '{}'): Promise<ApiResponseDL> {
-    console.log(jsonCriteres)
-    const urlacl: string = `${server}${page}`
-    const params = new URLSearchParams([['jsoncriteres', jsonCriteres]])
-    try {
-        const response: AxiosResponse<Acteur[]> = await axios.get(urlacl, { params })
-        const respData: ApiResponseDL= {
-            "success": true,
-            "message": `ok`,
-            "data": response.data
-        }
-        console.log(respData)
-        return respData
-    } catch (error) {
-        return traiteAxiosError(error as AxiosError)
+  console.log(jsonCriteres)
+  const urlacl: string = `${server}${page}`
+  const params = new URLSearchParams([['jsoncriteres', jsonCriteres]])
+  try {
+    const response: AxiosResponse<Acteur[]> = await axios.get(urlacl, { params })
+    const respData: ApiResponseDL = {
+      "success": true,
+      "message": `ok`,
+      "data": response.data
     }
+    console.log(respData)
+    return respData
+  } catch (error) {
+    return traiteAxiosError(error as AxiosError)
+  }
 }
 
 export async function getActeurData<T>(
-  server: string, 
-  page: string, 
+  server: string,
+  page: string,
   idActeur: number
 ): Promise<ApiResponse<T>> {
   const url: string = `${server}${page}`
@@ -114,10 +129,35 @@ export async function getActeurData<T>(
   }
 }
 
+export async function transfertActeurRoles<ApiResponseTRes>(
+  server: string = '',
+  page: string,
+  idActeurSource: number,
+  idActeurCible: number
+): Promise<ApiResponse<ApiResponseTRes>> {
+  const url: string = `${server}${page}`
+  console.log("url", url)
+  const jsonData: string = `{"idacteursource" : ${idActeurSource}, "idacteurcible": ${idActeurCible}}`
+  try {
+    const response: AxiosResponse<ApiResponseTRes[]> = await axios.post(url, jsonData, {
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    })
+   return {
+      success: true,
+      message: 'ok',
+      data: response.data
+    }
+  } catch (error) {
+    return traiteAxiosError(error as AxiosError)
+  }
+}
+
 function traiteAxiosError<T>(error: AxiosError): ApiResponse<T> {
   let msgErr: string = ''
   if (error.response) {
-    msgErr = `${error.response.data}<br>${error.response.status}<br>${error.response.headers}`    
+    msgErr = `${error.response.data}<br>${error.response.status}<br>${error.response.headers}`
   } else if (error.request.responseText) {
     msgErr = error.request.responseText
   } else {
